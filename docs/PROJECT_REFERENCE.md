@@ -1,96 +1,131 @@
-# Real-Course — référence de continuité du projet
+# Real-Course — mémoire de référence du projet
 
 Dernière mise à jour : 30 décembre 2026
 
-Ce document est la référence de continuité du projet. Il sert à reprendre le travail sans perdre la roadmap, l'état réel du code ni les décisions prises. Le contenu doit être mis à jour à chaque jalon important.
+Ce document est la source de continuité du projet. Il doit être relu avant toute reprise après interruption ou changement de conversation. Il conserve le cahier des charges, les décisions techniques, la roadmap, l'état vérifié, les risques, les tests et le point exact de reprise.
 
 ## 1. Vision et objectif
 
-Real-Course est un jeu de course automobile 3D destiné au navigateur web. La direction visuelle visée est réaliste. L'objectif est de construire progressivement un véritable jeu de course jouable, stable et performant, pas une simple scène 3D de démonstration.
+Real-Course est un jeu de course automobile 3D nouvelle génération destiné au navigateur web. La direction artistique choisie est réaliste et cinématographique. L'objectif est de livrer un véritable jeu automobile complet, immersif, cohérent, stable et jouable, pas une simple démonstration visuelle.
 
-## 2. Dépôt et environnement
+Le jeu doit viser une qualité graphique ambitieuse sans sacrifier le gameplay, la stabilité ni les performances. Une fonctionnalité ne doit jamais être déclarée terminée si elle est seulement simulée, représentée par un placeholder ou décrite dans un document.
 
+## 2. Cahier des charges de référence
+
+### Direction artistique et les douze éléments visuels
+
+Créer des véhicules sportifs détaillés, des routes réalistes, des paysages montagneux, côtiers, forestiers et urbains, avec matériaux de qualité, reflets cohérents, profondeur et caméra dynamique. Intégrer progressivement et avec mesure :
+
+1. Bruit procédural pour les détails naturels.
+2. Cartes de relief pour les terrains et variations topographiques.
+3. Fissures et détails rocheux.
+4. Gestion des surfaces sèches, humides et inondées.
+5. Occlusion ambiante.
+6. Brouillard volumétrique.
+7. Environnements montagneux.
+8. Éclairage dynamique et variations de luminosité.
+9. Modélisation automobile détaillée.
+10. Bloom.
+11. Effets de vitesse, particules, projections d'eau et nitro.
+12. Équilibre visuel entre couleurs, ombres, reflets, lumière et atmosphère.
+
+Ces effets doivent apporter une amélioration visible et mesurable sans dégrader les performances. Ils ne doivent pas être ajoutés uniquement pour cocher une liste.
+
+### Système automobile et physique
+
+Le jeu final doit proposer accélération progressive, freinage, marche arrière, direction progressive, adhérence, dérapage contrôlé, suspension, transfert de masse, collisions, détection d'obstacles, perte de contrôle et nitro avec jauge et recharge. Les catégories de véhicules doivent présenter des caractéristiques distinctes : vitesse maximale, accélération, maniabilité, freinage et adhérence.
+
+### Environnements, circuits et météo
+
+Prévoir plusieurs environnements : montagne, côte/lac, forêt, ville, circuits techniques et routes rapides. Prévoir des conditions météorologiques variables : pluie, brouillard, ciel dégagé et coucher de soleil. Chaque circuit doit avoir ses caractéristiques, obstacles et conditions de conduite.
+
+### Modes de jeu
+
+Prévoir course rapide, championnat, contre-la-montre, course contre IA, mode libre et défis. Les adversaires IA devront suivre le circuit, dépasser, freiner, éviter les obstacles et adapter leur conduite.
+
+### Garage et progression
+
+Prévoir sélection et visualisation des véhicules, peinture, jantes, améliorations moteur, freinage, suspension, adhérence et nitro. Ajouter monnaie virtuelle, déblocages et progression.
+
+### Interface, commandes, caméra et audio
+
+Prévoir menu principal, garage, sélection des circuits et véhicules, HUD de course (vitesse, compte-tours, nitro, mini-carte, position, chronomètre), résultats et menus cohérents. Prendre en charge clavier, tactile et manette lorsque la plateforme le permet. Proposer vues arrière, rapprochée, capot et cockpit. Prévoir sons moteur et régime, freinage, pneus, collisions, nitro, pluie, environnement et musique.
+
+### Architecture et performances
+
+Séparer gameplay, rendu, physique, interface, audio et gestion des ressources. Prévoir composants réutilisables, chargement intelligent, LOD, optimisation des ombres/effets, collisions efficaces et plusieurs niveaux de qualité graphique. Éviter les dépendances inutiles. Maintenir une expérience stable et fluide.
+
+## 3. Plateforme, stack et décisions techniques
+
+- Plateforme choisie : navigateur web.
+- Direction graphique choisie : réaliste.
 - Dépôt : https://github.com/johnbidwayasouci-lgtm/Real-Course
-- Branche de travail : `main`
-- URL publique Vercel : https://real-course.vercel.app
-- Stack actuellement présente dans le dépôt : TypeScript, Vite, Three.js.
-- Physique prévue : Rapier 3D (@dimforge/rapier3d-compat), à intégrer réellement lors de la phase physique.
-- Ressources 3D : modèles et environnements à produire ou intégrer progressivement, Blender étant l'outil envisagé pour les assets.
-- GitHub Actions : workflow de build et vérification TypeScript.
-- Vercel et TinyFish : outils de déploiement, d'observation et de test. Leur utilisation par le propriétaire ne change pas la roadmap et ne signifie pas qu'une phase est terminée.
+- Branche : main.
+- Déploiement Vercel : https://real-course.vercel.app
+- Stack initiale retenue : TypeScript + Vite + Three.js.
+- Physique envisagée : Rapier 3D via @dimforge/rapier3d-compat.
+- Création/édition des assets 3D : Blender envisagé.
+- CI : GitHub Actions avec vérification TypeScript et build Vite.
+- Vercel : hébergement/preview pour les tests. Le déploiement fait par le propriétaire ne modifie pas l'ordre de la roadmap.
+- TinyFish : navigateur de test pour observer le comportement réel du site. Il complète les tests, ne remplace pas l'audit du code ni les tests sur les appareils réels.
 
-Note de décision : Babylon.js avait été évoqué dans les premières discussions, mais le dépôt initialisé et le prototype existant utilisent Three.js. Ne pas remplacer le moteur graphique sans raison technique démontrée et décision explicite.
+Décision de stabilité : conserver Three.js, déjà utilisé dans le dépôt. Ne pas migrer de moteur ou réécrire l'architecture sans preuve d'un besoin technique et sans décision explicite.
 
-## 3. Règles de développement non négociables
+## 4. Méthode de développement et critères de vérité
 
-1. Suivre les phases dans l'ordre. Ne pas passer à la phase suivante simplement parce qu'une scène s'affiche ou qu'un build réussit.
-2. Valider réellement chaque phase avant de la déclarer terminée.
-3. Distinguer clairement : implémenté, compilé, testé dans le navigateur, testé sur mobile et validé.
-4. Ne jamais présenter une fonctionnalité simulée ou provisoire comme une fonctionnalité complète.
-5. Préserver le code et les fonctions qui marchent. Toute modification doit avoir une justification et éviter les régressions.
-6. Procéder par lots limités, relire les changements, compiler et tester après chaque lot.
-7. Ne pas publier une modification en production sans vérifier ce qui sera déployé. Le déploiement Vercel existant sert au suivi et aux essais ; il ne remplace pas les validations.
-8. Garder un journal de commits, de tests, de problèmes connus et de décisions.
-9. En cas de limite de contexte d'une conversation, reprendre à partir de ce document et du dernier état vérifié du dépôt, et non d'une supposition.
+1. Suivre les sept phases dans l'ordre convenu.
+2. Travailler par lots de taille maîtrisable.
+3. Lire et comprendre le code existant avant toute modification.
+4. Préserver les fonctions qui marchent ; éviter les régressions.
+5. Après chaque lot, exécuter les contrôles adaptés : typecheck, build, tests navigateur et tests sur appareil quand requis.
+6. Distinguer explicitement : prévu, implémenté, compilé, testé dans le navigateur, testé sur mobile/manette et validé.
+7. Ne pas déclarer une phase terminée si ses critères de sortie ne sont pas satisfaits.
+8. Ne pas confondre rendu visuel, build réussi et gameplay réellement fonctionnel.
+9. Ne pas présenter le contrôleur arcade comme une simulation physique.
+10. Ne pas remplacer une fonctionnalité fonctionnelle par un placeholder sans justification.
+11. Le déploiement Vercel sert à tester ; aucune modification ne doit être publiée en production sans vérifier ce qui sera déployé et sans respecter les autorisations données.
+12. Documenter les commits, les résultats de tests, les défauts connus et les décisions.
 
-## 4. Roadmap convenue en huit phases
+## 5. Roadmap officielle — sept phases
 
-### Phase 1 — Prototype jouable
-Construire et valider la boucle de conduite de base :
-- circuit de montagne exploitable ;
-- voiture contrôlable ;
-- caméra de poursuite dynamique ;
-- accélération, freinage et direction cohérents ;
-- commandes clavier et tactiles ;
-- indicateur de vitesse et informations de conduite ;
-- redémarrage ;
-- détection et réaction aux limites de route / collisions de base ;
-- comportement stable et compréhensible dans le navigateur.
+### Phase 1 — Architecture et choix technologiques
+Définir la structure du projet, les technologies, les responsabilités des modules, les outils et les contraintes de performance.
 
-Critère de sortie : le prototype doit être jouable de bout en bout, les commandes doivent être fiables, les états HUD cohérents, les limites de route gérées et les tests navigateur/écrans cibles documentés. Une scène qui se charge et un bouton qui réagit ne suffisent pas.
+Critère de sortie : architecture de base cohérente, stack installée, projet compilable et décisions documentées.
 
-### Phase 2 — Physique du véhicule
-Intégrer Rapier 3D et remplacer progressivement le contrôleur arcade :
-- corps physique du véhicule ;
-- roues et forces par roue ou modèle de véhicule techniquement justifié ;
-- suspension ;
-- adhérence, friction et transfert de comportement en virage ;
-- accélération, freinage et direction dépendant de la vitesse ;
-- collisions et comportement hors route ;
-- réglages documentés et tests reproductibles.
+### Phase 2 — Première scène 3D jouable
+Construire une scène de conduite de base comprenant une voiture contrôlable, une route, une caméra fonctionnelle et des commandes utilisables. Valider la boucle de jeu de base et la stabilité de la scène.
 
-Ne pas prétendre que Rapier est intégré tant que le véhicule utilise encore uniquement le déplacement arcade actuel.
+Critère de sortie : une boucle jouable et reproductible dans le navigateur, contrôles clavier et tactiles fiables, caméra et HUD cohérents, progression/redémarrage gérés, limites de route et cas d'erreur traités. Un simple chargement de scène ou un input qui modifie un compteur ne suffit pas.
 
-### Phase 3 — Environnement 3D
-Améliorer la piste et son environnement : terrain, relief, routes, obstacles, végétation, éléments de bord de piste et collisions environnementales. Organiser les ressources pour garder une scène maintenable.
+### Phase 3 — Physique automobile et commandes
+Intégrer réellement Rapier 3D et construire un modèle de conduite techniquement justifié : corps physique, roues/forces, suspension, adhérence, freinage, marche arrière, transfert de masse, dérapage, collisions, obstacles et nitro. Tester et régler le comportement. Les différences entre véhicules seront intégrées avec une configuration claire.
 
-### Phase 4 — Qualité graphique
-Améliorer les matériaux, éclairages, ombres, modèles de voiture, textures, effets visuels, météo et ambiance, en surveillant les performances.
+### Phase 4 — Environnements et qualité graphique
+Développer les environnements et circuits variés, terrain et relief, végétation, routes, obstacles, matériaux, éclairage, météo et les douze éléments visuels. Mesurer l'impact sur les performances et adapter les niveaux de qualité.
 
-### Phase 5 — Intelligence artificielle
-Ajouter des adversaires contrôlés par IA, trajectoires, dépassements, comportement de course et difficulté progressive.
+### Phase 5 — Modes de jeu, adversaires IA et progression
+Développer course rapide, championnat, contre-la-montre, mode libre et défis, adversaires IA, règles de course, résultats, monnaie et déblocages.
 
-### Phase 6 — Progression et carrière
-Ajouter les objectifs, courses, résultats, déblocages, véhicules, circuits et progression du joueur.
+### Phase 6 — Garage, interface et audio
+Développer le garage, sélection et personnalisation des voitures, améliorations, menus, HUD final, écrans de résultats, réglages, commandes, caméras et expérience audio.
 
-### Phase 7 — Interface et immersion
-Finaliser menus, réglages, HUD, audio, retours de conduite, écrans de résultats et expérience utilisateur.
+### Phase 7 — Optimisation, tests et stabilisation
+Effectuer tests de régression, compatibilité navigateurs et appareils, optimisation du rendu, mémoire, chargement, commandes et performances. Corriger les défauts et documenter les limites restantes avant la livraison.
 
-### Phase 8 — Optimisation et publication
-Optimiser chargement, mémoire, rendu, commandes mobiles et compatibilité navigateurs ; effectuer des tests de régression et préparer une publication stable.
+## 6. État réel du dépôt au 30 décembre 2026
 
-## 5. État technique vérifié
+### Base technique
+- Projet Vite + TypeScript strict initialisé.
+- Three.js intégré pour le rendu.
+- Dépendance Rapier déclarée dans package.json, mais le moteur de physique du véhicule n'est pas encore intégré.
+- Scripts disponibles : dev, build, preview, typecheck.
+- CI GitHub Actions : installation npm puis npm run build.
 
-### Architecture et fichiers
-- Projet initialisé avec Vite et TypeScript strict.
-- Three.js utilisé pour le rendu.
-- Dépendance Rapier déclarée dans package.json, mais cela ne signifie pas que la physique du véhicule est déjà implémentée.
-- Workflow GitHub Actions : installation npm puis `npm run build`.
-
-### Prototype actuel
-Le fichier `src/main.ts` contient :
-- scène Three.js avec terrain et montagnes procédurales ;
-- route de montagne construite avec une courbe Catmull-Rom et des rubans de géométrie ;
+### Première scène actuellement présente
+Le fichier src/main.ts contient :
+- scène Three.js avec terrain et montagnes procédurales simples ;
+- route de montagne construite avec Catmull-Rom et rubans de géométrie ;
 - marquages et balises ;
 - arbres procéduraux ;
 - voiture provisoire assemblée avec des meshes ;
@@ -98,44 +133,61 @@ Le fichier `src/main.ts` contient :
 - contrôleur de conduite arcade ;
 - accélération, freinage et direction ;
 - HUD avec vitesse, rapport et progression ;
-- clavier et boutons tactiles ;
-- commande de redémarrage.
+- commandes clavier et boutons tactiles ;
+- redémarrage.
 
-### Limites connues
-- La voiture est un modèle provisoire, pas un véhicule 3D final.
-- La conduite est arcade et ne repose pas encore sur une simulation physique Rapier.
-- Suspension, forces par roue, adhérence réaliste et collisions physiques ne sont pas encore implémentées.
-- La progression redémarre automatiquement près de la fin du tracé ; il n'existe pas encore de véritable écran de fin de course.
-- La scène et le comportement doivent être vérifiés sur différents écrans et appareils.
-- Les performances mobiles et la console JavaScript n'ont pas encore été validées.
+Le fichier src/style.css fournit les styles du HUD et des contrôles tactiles.
 
-## 6. Derniers commits et validation
+### Ce qui n'est pas encore fait
+- Modèle automobile final détaillé.
+- Physique Rapier du véhicule, roues/suspension/adhérence réalistes.
+- Marche arrière réelle, collisions de véhicule et obstacles complets.
+- Gestion robuste de sortie de piste et fin de course.
+- Circuits multiples, météo et environnements avancés.
+- IA, modes de jeu, garage, progression, audio et personnalisation.
+- Validation complète mobile/manette et mesure de performance.
 
-Commits importants déjà présents :
-- `ddda4361625aec8d265edd585c7a6a28972637d2` — première scène de conduite arcade.
-- `6a9cb91bedc037a4b8ffa064c1d1641292ddfdbe` — HUD et styles responsives.
-- `2944f2c5465ef93b0af0dfca4dd55cdcfff80149` — correction du workflow CI.
-- `fb0a8c583806e356debbdb72cbdeb9629f8f2f03` — correction du seuil d'affichage du rapport et libération globale des commandes tactiles.
+### Défauts/risques identifiés dans le prototype
+- Le tracé revient au début automatiquement près de sa fin, sans écran de fin de course.
+- La détection hors route est rudimentaire : elle repose sur le déplacement latéral et ne constitue pas un système de collision.
+- La conduite arcade ne représente pas une simulation physique.
+- Les tests navigateur précédents n'ont pas permis d'inspecter la console JavaScript.
+- Les tests sur smartphone et manette restent à effectuer.
 
-Au 30 décembre 2026 :
-- Le workflow GitHub Actions du commit `2944f2c` a réussi.
-- Le workflow GitHub Actions du commit `fb0a8c5` a réussi.
-- Le déploiement Vercel correspondant au commit `fb0a8c5` est READY.
-- Un test navigateur sur https://real-course.vercel.app a confirmé le rendu de la scène et la réaction à la touche W : la vitesse a évolué de 0 à 2 km/h et la progression de route de 3 % à 4 %. Aucun écran vide ni chevauchement évident du HUD n'a été observé.
-- Ce test n'a pas validé la console JavaScript, le mobile, la physique, les collisions ni l'ensemble des commandes. Le test a été fait sur le déploiement antérieur au commit correctif `fb0a8c5`; il faut donc refaire un contrôle ciblé sur le dernier déploiement.
+## 7. Historique récent et preuves de validation
 
-## 7. Point exact de reprise
+Commits importants :
+- ddda4361625aec8d265edd585c7a6a28972637d2 — première scène de conduite arcade.
+- 6a9cb91bedc037a4b8ffa064c1d1641292ddfdbe — HUD et styles responsives.
+- 2944f2c5465ef93b0af0dfca4dd55cdcfff80149 — correction du workflow CI.
+- fb0a8c583806e356debbdb72cbdeb9629f8f2f03 — seuil d'affichage du rapport et libération globale des commandes tactiles.
+- d5bdc72bff844c7f5e1d73c1e74295fc0ce02d0e — ajout initial du document de référence.
 
-Le projet est toujours en **phase 1 — prototype jouable**. Le prototype existe et s'affiche, mais il n'est pas terminé selon les critères de sortie définis.
+Validations :
+- CI du commit 2944f2c : succès.
+- CI du commit fb0a8c5 : succès.
+- CI du commit d5bdc72 : succès.
+- Déploiement Vercel associé au commit d5bdc72 : READY.
+- Un test navigateur sur https://real-course.vercel.app a confirmé l'affichage de la scène 3D, de la voiture et du HUD. La touche W a fait évoluer la vitesse de 0 à 2 km/h et la progression de route de 3 % à 4 %. Aucun écran vide ni chevauchement évident du HUD n'a été observé.
+- Le test navigateur a été effectué avant la correction fb0a8c5. Il faut refaire un test ciblé sur le dernier déploiement pour confirmer le rapport et les contrôles tactiles.
+- Le test précédent n'a pas validé la console JavaScript, les performances mobiles, la physique, les collisions ni l'ensemble des commandes.
 
-Ordre de reprise :
-1. Vérifier le déploiement Vercel et le commit `fb0a8c5`, puis refaire le test ciblé du rapport de vitesse et des commandes tactiles.
-2. Faire un audit technique du prototype actuel et dresser une liste de lacunes classées par gravité : contrôles, progression, limites de piste, caméra, HUD, responsive, erreurs et performances.
-3. Corriger les lacunes de phase 1 en petits lots, sans introduire prématurément les travaux des phases suivantes.
-4. Tester les commandes clavier et tactiles, les virages, le freinage, la sortie de route, le redémarrage et les formats d'écran.
-5. Déclarer la phase 1 terminée uniquement lorsque ses critères de sortie sont satisfaits et documentés.
-6. Seulement ensuite, commencer la phase 2 et l'intégration effective de Rapier.
+## 8. Point exact de reprise
 
-## 8. Règle de continuité
+Phase active : phase 2 — première scène 3D jouable.
 
-Au début de toute reprise, lire ce document et comparer son état au dépôt GitHub actuel. Les commits et résultats d'outils les plus récents priment sur les anciennes observations. Mettre ce document à jour après chaque jalon majeur, en conservant les décisions antérieures utiles et en indiquant explicitement ce qui a changé.
+La phase 1 a sa base technique et ses choix principaux. Une première scène existe, mais la phase 2 n'est pas terminée. Ne pas recommencer de zéro et ne pas passer directement à la phase 3.
+
+Ordre de travail immédiat :
+1. Confirmer que le dernier déploiement Vercel correspond au dernier commit et refaire un contrôle ciblé des corrections récentes.
+2. Auditer précisément le code de la phase 2 et classer les lacunes par gravité.
+3. Stabiliser la boucle de conduite : accélération, freinage, direction, contrôles, caméra, HUD et redémarrage.
+4. Corriger la gestion des limites de route et le comportement en fin de tracé ; définir une fin de course ou une boucle d'essai explicite plutôt qu'un reset silencieux.
+5. Vérifier les commandes tactiles sur des dimensions mobiles et faire des essais clavier complets.
+6. Exécuter typecheck/build et les tests navigateur après chaque lot.
+7. Mettre à jour ce document et déclarer la phase 2 terminée seulement lorsque ses critères de sortie sont atteints.
+8. Commencer ensuite seulement la phase 3 : intégration réelle de Rapier et physique automobile.
+
+## 9. Règle de reprise de conversation
+
+Lors d'une reprise, lire ce document, consulter le dernier état du dépôt et les derniers résultats CI/Vercel. Les données actuelles du dépôt et les tests les plus récents priment sur les observations historiques. Ne jamais inventer un état, une fonctionnalité ou une validation. Mettre à jour cette référence à chaque jalon important.
