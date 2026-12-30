@@ -230,7 +230,7 @@ document.addEventListener("visibilitychange", () => {
   if (document.hidden) clearInputs();
 });
 
-let progress = 0.035;
+let progress = 0.03;
 let lateral = 0;
 let speed = 0;
 let steering = 0;
@@ -238,7 +238,7 @@ let finished = false;
 let lastTime = performance.now();
 
 function reset(): void {
-  progress = 0.035;
+  progress = 0.03;
   lateral = 0;
   speed = 0;
   steering = 0;
