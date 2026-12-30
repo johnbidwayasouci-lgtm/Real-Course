@@ -197,6 +197,19 @@ for (const button of controls.querySelectorAll<HTMLButtonElement>("button")) {
   button.addEventListener("pointerleave", up);
   button.addEventListener("pointercancel", up);
 }
+// Release touch controls even when the pointer leaves the button before pointerup.
+window.addEventListener("pointerup", () => {
+  pressed.delete("ArrowLeft");
+  pressed.delete("ArrowRight");
+  pressed.delete("ArrowUp");
+  pressed.delete("ArrowDown");
+});
+window.addEventListener("pointercancel", () => {
+  pressed.delete("ArrowLeft");
+  pressed.delete("ArrowRight");
+  pressed.delete("ArrowUp");
+  pressed.delete("ArrowDown");
+});
 
 let progress = 0.035;
 let lateral = 0;
@@ -261,7 +274,7 @@ function frame(now: number): void {
   const gearValue = hud.querySelector<HTMLElement>("#gear-value");
   if (speedValue) speedValue.textContent = String(Math.round(speed * 3.6));
   if (routeValue) routeValue.textContent = `ROUTE ${Math.round(progress * 100)}%`;
-  if (gearValue) gearValue.textContent = `GEAR ${speed < 1 ? "N" : Math.min(6, Math.floor(speed / 8) + 1)}`;
+  if (gearValue) gearValue.textContent = `GEAR ${speed < 0.25 ? "N" : Math.min(6, Math.floor(speed / 8) + 1)}`;
 
   renderer.render(scene, camera);
 }
