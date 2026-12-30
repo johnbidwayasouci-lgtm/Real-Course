@@ -1,23 +1,32 @@
-# Real Course
+# Real-Course
 
-A browser-based 3D racing game built with TypeScript, Three.js, Rapier 3D and Vite.
+Real-Course est un jeu de course automobile 3D pour navigateur, développé avec TypeScript, Vite et Three.js. La direction visuelle visée est réaliste et cinématographique.
 
-## Current status
+## État actuel
 
-Phase 1 foundation has been initialized:
-- TypeScript + Vite project structure
-- Three.js renderer and scene bootstrap
-- Responsive canvas sizing
-- Initial lighting, fog and placeholder geometry
+Le dépôt contient une première scène jouable de conduite arcade :
+- route de montagne, terrain, montagnes et arbres procéduraux simples ;
+- voiture provisoire construite avec des meshes ;
+- caméra de poursuite ;
+- accélération, freinage et direction arcade ;
+- commandes clavier et boutons tactiles ;
+- HUD avec vitesse, rapport et progression.
 
-The current scene is an engineering scaffold, **not yet a playable racing game**. Vehicle physics, driving controls, tracks, AI, garage, progression and audio are not implemented yet.
+**Ce prototype n'est pas encore un jeu de course complet.** La physique automobile Rapier, les modèles finaux, les collisions avancées, les circuits multiples, l'IA, les modes de jeu, le garage, la progression et l'audio restent à développer.
 
-## Requirements
+## Technologies
 
-- Node.js 20.19+ or 22.12+
+- TypeScript
+- Vite
+- Three.js
+- Rapier 3D prévu pour la phase de physique (dépendance déclarée, mais pas encore utilisée pour la conduite)
+
+## Prérequis
+
+- Node.js 20.19+ ou 22.12+
 - npm
 
-## Development
+## Développement local
 
 ```bash
 npm install
@@ -31,20 +40,18 @@ npm run typecheck
 npm run build
 ```
 
-## Planned architecture
+## Roadmap
 
-- `src/core`: lifecycle, game loop and asset management
-- `src/rendering`: renderer, lighting, post-processing and LOD
-- `src/physics`: Rapier world, vehicle and collision systems
-- `src/gameplay`: vehicle controller, race and progression systems
-- `src/ai`: opponent driving and racing lines
-- `src/environments`: track and terrain management
-- `src/vehicles`: vehicle models and configuration
-- `src/controls`: keyboard, touch and gamepad input
-- `src/camera`: chase and alternate camera modes
-- `src/audio`: engine and environment audio
-- `src/ui`: menus, garage, HUD and results
+1. Architecture et choix technologiques.
+2. Première scène 3D jouable.
+3. Physique automobile et commandes.
+4. Environnements et qualité graphique.
+5. Modes de jeu, adversaires IA et progression.
+6. Garage, interface et audio.
+7. Optimisation, tests et stabilisation.
 
-## Development rule
+## Mémoire de référence
 
-A feature is complete only after implementation and a reproducible test. Never label a placeholder as a finished system.
+Le cahier des charges complet, les décisions, l'état vérifié, les validations et le point exact de reprise sont maintenus dans [docs/PROJECT_REFERENCE.md](docs/PROJECT_REFERENCE.md).
+
+Règle de développement : une fonctionnalité n'est considérée comme terminée qu'après son implémentation et une validation reproductible. Ne jamais présenter un placeholder comme un système final.
