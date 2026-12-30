@@ -23,15 +23,15 @@ Le prototype affiche une scène alpine 3D, une voiture provisoire, une route, un
 
 ### Priorité haute
 
-1. **Entrées potentiellement bloquées après perte de focus.** Aucun handler window blur / document visibilitychange ne vide les touches. Si le navigateur perd le focus pendant une touche enfoncée, l'entrée peut rester active.
-2. **Gestion tactile multi-doigt incorrecte.** Le handler global pointerup efface toutes les flèches tactiles lorsqu'un seul pointeur est relâché. Cela peut empêcher de maintenir accélération et direction simultanément sur mobile. Il faut suivre chaque pointerId séparément et conserver les entrées restantes.
+1. **Entrées potentiellement bloquées après perte de focus — correction implémentée, à tester.** Le commit 7cd36c7 vide les entrées sur blur et lorsque le document devient caché.
+2. **Gestion tactile multi-doigt incorrecte — correction implémentée, à tester sur appareil.** Le commit 7cd36c7 sépare clavier et tactile, suit chaque pointerId et libère uniquement le pointeur concerné.
 
 ### Priorité moyenne
 
-3. **Fin de tracé non gérée.** À 98,5 % de progression, reset() replace silencieusement la voiture au départ. Il faut un état de fin explicite et une reprise volontaire (R).
-4. **Sortie de route trop limitée.** Le déplacement latéral est borné à 43 % de la largeur de route ; le véhicule ne peut pratiquement pas quitter la chaussée. Le ralentissement hors route existe, mais l'espace de sortie est trop faible pour être démonstratif.
-5. **Mise à jour HUD dans la boucle de rendu.** Les éléments sont recherchés par querySelector à chaque frame. Mettre en cache les références une seule fois.
-6. **État des entrées mélangé.** Clavier et tactile utilisent le même Set ; les séparer évitera qu'un relâchement tactile efface une touche clavier encore active.
+3. **Fin de tracé — correction implémentée, à tester.** Le commit 7cd36c7 arrête le véhicule à 100 % et affiche un message de fin ; R permet de recommencer.
+4. **Sortie de route — correction implémentée, à tester.** Le déplacement latéral autorisé est élargi, un ralentissement plus fort est appliqué hors piste et un indicateur visuel apparaît.
+5. **Mise à jour HUD — correction implémentée.** Les références des champs sont mises en cache à la création du HUD.
+6. **État des entrées — correction implémentée.** Les entrées clavier et tactiles sont séparées.
 
 ### Priorité basse / à surveiller
 
@@ -39,6 +39,14 @@ Le prototype affiche une scène alpine 3D, une voiture provisoire, une route, un
 8. **Pas de vraie marche arrière.** À traiter dans la phase 3 avec le modèle de conduite.
 9. **Pas de menu pause, de caméra alternative ou de manette.** À traiter dans les phases UI/commandes prévues.
 10. **Ressources procédurales provisoires.** La voiture, les arbres, les montagnes et le terrain sont des placeholders simples, pas des assets finaux.
+
+## Derniers tests et corrections
+
+- CI des commits 7cd36c7 et 65d1bad : succès.
+- Déploiement Vercel du commit 65d1bad : READY.
+- TinyFish a confirmé le rendu, W 0→2 km/h, le passage GEAR N→1 et le retour à N après décélération.
+- Le test de R a été classé en échec car le rapport restait à 4 %. L'analyse du code montre que le départ à 3,5 % s'arrondissait à 4 %, donc la remise à zéro pouvait fonctionner sans changement visible. Le commit 932d222 aligne le départ à 3 % ; sa CI et son déploiement doivent encore être vérifiés.
+- Les tests de sortie de route et de fin de tracé n'ont pas pu être menés à terme, car le testeur n'a pas pu maintenir une touche enfoncée.
 
 ## Limites de validation
 
