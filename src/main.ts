@@ -1,4 +1,6 @@
 import * as THREE from "three";
+import { GameHud } from "./game/GameHud";
+import { InputController } from "./game/InputController";
 import "./style.css";
 
 const root = document.querySelector<HTMLDivElement>("#app");
@@ -162,73 +164,8 @@ for (const x of [-0.68, 0.68]) {
 }
 scene.add(car);
 
-const hud = document.createElement("section");
-hud.className = "hud";
-hud.innerHTML = '<div class="brand"><span class="brand-mark">RC</span><div><strong>REAL COURSE</strong><small>ALPINE DRIVE · TEST BUILD 01</small></div></div><div class="speed"><strong id="speed-value">0</strong><span>KM/H</span></div><div class="hud-bottom"><span id="gear-value">GEAR 1</span><span id="route-value">ROUTE 0%</span></div>';
-root.append(hud);
-const speedValue = hud.querySelector<HTMLElement>("#speed-value");
-const routeValue = hud.querySelector<HTMLElement>("#route-value");
-const gearValue = hud.querySelector<HTMLElement>("#gear-value");
-
-const finishMessage = document.createElement("div");
-finishMessage.className = "finish-message";
-finishMessage.textContent = "COURSE TERMINÉE · APPUIE SUR R POUR RECOMMENCER";
-root.append(finishMessage);
-
-const offRoadMessage = document.createElement("div");
-offRoadMessage.className = "offroad-message";
-offRoadMessage.textContent = "HORS PISTE · RALENTISSEMENT";
-root.append(offRoadMessage);
-
-const message = document.createElement("div");
-message.className = "hint";
-message.textContent = "W / ↑ accélérer   ·   S / ↓ freiner   ·   A D / ← → tourner   ·   R recommencer";
-root.append(message);
-
-const controls = document.createElement("div");
-controls.className = "touch-controls";
-controls.innerHTML = '<button data-key="ArrowLeft" aria-label="Tourner à gauche">◀</button><div><button data-key="ArrowUp" aria-label="Accélérer">▲</button><button data-key="ArrowDown" aria-label="Freiner">▼</button></div><button data-key="ArrowRight" aria-label="Tourner à droite">▶</button>';
-root.append(controls);
-
-const keyboardPressed = new Set<string>();
-const touchPointers = new Map<number, string>();
-
-window.addEventListener("keydown", (event) => {
-  if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", " "].includes(event.key)) event.preventDefault();
-  keyboardPressed.add(event.key.toLowerCase());
-  keyboardPressed.add(event.key);
-  if (event.key.toLowerCase() === "r") reset();
-});
-window.addEventListener("keyup", (event) => {
-  keyboardPressed.delete(event.key.toLowerCase());
-  keyboardPressed.delete(event.key);
-});
-
-function releasePointer(pointerId: number): void {
-  touchPointers.delete(pointerId);
-}
-
-for (const button of controls.querySelectorAll<HTMLButtonElement>("button")) {
-  const key = button.dataset.key!;
-  button.addEventListener("pointerdown", (event: PointerEvent) => {
-    event.preventDefault();
-    button.setPointerCapture(event.pointerId);
-    touchPointers.set(event.pointerId, key);
-  });
-  button.addEventListener("pointerup", (event: PointerEvent) => releasePointer(event.pointerId));
-  button.addEventListener("pointercancel", (event: PointerEvent) => releasePointer(event.pointerId));
-}
-window.addEventListener("pointerup", (event) => releasePointer(event.pointerId));
-window.addEventListener("pointercancel", (event) => releasePointer(event.pointerId));
-
-function clearInputs(): void {
-  keyboardPressed.clear();
-  touchPointers.clear();
-}
-window.addEventListener("blur", clearInputs);
-document.addEventListener("visibilitychange", () => {
-  if (document.hidden) clearInputs();
-});
+const hud = new GameHud(root);
+const input = new InputController(hud.touchButtons);
 
 let progress = 0.03;
 let lateral = 0;
@@ -243,15 +180,6 @@ function reset(): void {
   speed = 0;
   steering = 0;
   finished = false;
-  finishMessage.classList.remove("visible");
-  offRoadMessage.classList.remove("visible");
-}
-function isDown(...keys: string[]): boolean {
-  return keys.some((key) =>
-    keyboardPressed.has(key) ||
-    keyboardPressed.has(key.toLowerCase()) ||
-    Array.from(touchPointers.values()).includes(key)
-  );
 }
 
 function resize(): void {
@@ -267,17 +195,15 @@ function frame(now: number): void {
   const dt = Math.min((now - lastTime) / 1000, 0.04);
   lastTime = now;
 
+  if (input.consumeResetRequest()) reset();
+  const driveInput = input.read();
   let offRoad = Math.abs(lateral) > roadWidth * 0.43;
   if (!finished) {
-    const throttle = isDown("ArrowUp", "w") ? 1 : 0;
-    const brake = isDown("ArrowDown", "s") ? 1 : 0;
-    const steerInput = (isDown("ArrowRight", "d") ? 1 : 0) - (isDown("ArrowLeft", "a") ? 1 : 0);
-
-    speed += throttle * 23 * dt;
-    speed -= brake * 38 * dt;
+    speed += driveInput.throttle * 23 * dt;
+    speed -= driveInput.brake * 38 * dt;
     speed -= (2.3 + speed * 0.055) * dt;
     speed = THREE.MathUtils.clamp(speed, 0, 48);
-    steering = THREE.MathUtils.damp(steering, steerInput, 7, dt);
+    steering = THREE.MathUtils.damp(steering, driveInput.steering, 7, dt);
     lateral += steering * (2.5 + speed * 0.055) * dt;
     lateral = THREE.MathUtils.clamp(lateral, -roadWidth * 0.82, roadWidth * 0.82);
 
@@ -289,10 +215,8 @@ function frame(now: number): void {
       speed = 0;
       steering = 0;
       finished = true;
-      finishMessage.classList.add("visible");
     }
   }
-  offRoadMessage.classList.toggle("visible", offRoad && !finished);
 
   const { point, tangent, right } = routeFrame(progress);
   car.position.copy(point).addScaledVector(right, lateral);
@@ -306,9 +230,13 @@ function frame(now: number): void {
   const lookAt = point.clone().addScaledVector(tangent, 7).add(new THREE.Vector3(0, 1.1, 0));
   camera.lookAt(lookAt);
 
-  if (speedValue) speedValue.textContent = String(Math.round(speed * 3.6));
-  if (routeValue) routeValue.textContent = finished ? "ROUTE 100%" : `ROUTE ${Math.round(progress * 100)}%`;
-  if (gearValue) gearValue.textContent = `GEAR ${speed < 0.25 ? "N" : Math.min(6, Math.floor(speed / 8) + 1)}`;
+  hud.update({
+    speedKmh: Math.round(speed * 3.6),
+    routePercent: Math.round(progress * 100),
+    gear: speed < 0.25 ? "N" : String(Math.min(6, Math.floor(speed / 8) + 1)),
+    finished,
+    offRoad
+  });
 
   renderer.render(scene, camera);
 }
