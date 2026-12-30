@@ -148,8 +148,8 @@ Le fichier src/style.css fournit les styles du HUD et des contrôles tactiles.
 - Validation complète mobile/manette et mesure de performance.
 
 ### Défauts/risques identifiés dans le prototype
-- Le tracé revient au début automatiquement près de sa fin, sans écran de fin de course.
-- La détection hors route est rudimentaire : elle repose sur le déplacement latéral et ne constitue pas un système de collision.
+- Le tracé dispose maintenant d'un état de fin et d'un message de fin ; le parcours complet doit encore être atteint en test réel.
+- La détection hors route et son ralentissement ont été renforcés, mais leur comportement doit encore être testé avec une entrée maintenue.
 - La conduite arcade ne représente pas une simulation physique.
 - Les tests navigateur précédents n'ont pas permis d'inspecter la console JavaScript.
 - Les tests sur smartphone et manette restent à effectuer.
@@ -179,14 +179,13 @@ Phase active : phase 2 — première scène 3D jouable.
 La phase 1 a sa base technique et ses choix principaux. Une première scène existe, mais la phase 2 n'est pas terminée. Ne pas recommencer de zéro et ne pas passer directement à la phase 3.
 
 Ordre de travail immédiat :
-1. Confirmer que le dernier déploiement Vercel correspond au dernier commit et refaire un contrôle ciblé des corrections récentes.
-2. Auditer précisément le code de la phase 2 et classer les lacunes par gravité.
-3. Stabiliser la boucle de conduite : accélération, freinage, direction, contrôles, caméra, HUD et redémarrage.
-4. Corriger la gestion des limites de route et le comportement en fin de tracé ; définir une fin de course ou une boucle d'essai explicite plutôt qu'un reset silencieux.
-5. Vérifier les commandes tactiles sur des dimensions mobiles et faire des essais clavier complets.
-6. Exécuter typecheck/build et les tests navigateur après chaque lot.
-7. Mettre à jour ce document et déclarer la phase 2 terminée seulement lorsque ses critères de sortie sont atteints.
-8. Commencer ensuite seulement la phase 3 : intégration réelle de Rapier et physique automobile.
+1. Confirmer le succès CI et le déploiement Vercel du commit `932d222`, puis tester le redémarrage R (attendu : retour à 3 %).
+2. Tester les commandes clavier avec maintien réel, notamment les virages, la sortie de route et l'atteinte de la fin de tracé.
+3. Tester les boutons tactiles en multi-touch sur un vrai viewport mobile ou un appareil réel.
+4. Vérifier caméra, HUD, focus/blur, redémarrage et stabilité après les corrections.
+5. Exécuter typecheck/build et les tests navigateur après chaque lot.
+6. Mettre à jour ce document et déclarer la phase 2 terminée seulement lorsque ses critères de sortie sont atteints.
+7. Commencer ensuite seulement la phase 3 : intégration réelle de Rapier et physique automobile.
 
 ## 9. Règle de reprise de conversation
 
