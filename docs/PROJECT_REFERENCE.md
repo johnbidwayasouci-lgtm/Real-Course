@@ -64,6 +64,7 @@ Séparer gameplay, rendu, physique, interface, audio et gestion des ressources. 
 - Branche active de développement Phase 2 : `dev/phase-2` (créée depuis le dernier commit documenté de `main`).
 - Déploiement Vercel de production : https://real-course.vercel.app
 - Les prochains lots de développement doivent être poussés sur `dev/phase-2` afin de produire des previews Vercel et de ne pas publier automatiquement chaque expérimentation sur `main`.
+- CI GitHub configurée pour valider les push et pull requests sur `main` et `dev/phase-2`.
 - Stack initiale retenue : TypeScript + Vite + Three.js.
 - Physique envisagée : Rapier 3D via @dimforge/rapier3d-compat.
 - Création/édition des assets 3D : Blender envisagé.
@@ -172,6 +173,8 @@ Commits importants :
 - d516f86dce97f5edda71c6a8d8905ca34b345c64 — extraction du contrôleur d'entrées clavier/tactiles.
 - 93392768f83fdef2f3d12efd897e04d094f5edb5 — extraction du HUD et des contrôles tactiles.
 - 5ecd656259f2e80a23cc424861cbdf02b9db04b4 — raccordement des modules à la boucle de jeu.
+- 070b6307c65f3df1132367c3e2720e16751db7af — création de la branche de travail et documentation du flux preview.
+- 5b10bb6bce82efd217ea5787bde99a83c5581761 — activation de la CI sur la branche `dev/phase-2`.
 
 Validations :
 - CI du commit 2944f2c : succès.
@@ -180,6 +183,8 @@ Validations :
 - Déploiement Vercel associé au commit d5bdc72 : READY.
 - CI des commits d516f86, 9339276 et 5ecd656 : succès.
 - Déploiement Vercel du commit 5ecd656 : READY.
+- CI du commit `5b10bb6` sur `dev/phase-2` : succès.
+- Preview Vercel de `dev/phase-2` : READY, URL `https://real-course-git-dev-phase-2-johnbidwayasouci-6199s-projects.vercel.app`.
 - Un test navigateur sur https://real-course.vercel.app a confirmé l'affichage de la scène 3D, de la voiture et du HUD. La touche W a fait évoluer la vitesse de 0 à 2 km/h et la progression de route de 3 % à 4 %. Aucun écran vide ni chevauchement évident du HUD n'a été observé.
 - Le test navigateur a été effectué avant la correction fb0a8c5. Il faut refaire un test ciblé sur le dernier déploiement pour confirmer le rapport et les contrôles tactiles.
 - Le test précédent n'a pas validé la console JavaScript, les performances mobiles, la physique, les collisions ni l'ensemble des commandes.
@@ -191,7 +196,7 @@ Phase active : phase 2 — première scène 3D jouable.
 La phase 1 a sa base technique et ses choix principaux. Une première scène existe, mais la phase 2 n'est pas terminée. Ne pas recommencer de zéro et ne pas passer directement à la phase 3.
 
 Ordre de travail immédiat :
-1. La CI et le déploiement Vercel du commit `5ecd656` sont confirmés réussis.
+1. La CI et le déploiement Vercel du commit `5ecd656` sont confirmés réussis ; la branche de travail `dev/phase-2` dispose maintenant de sa CI et d'une preview Vercel READY.
 2. Refaire un test navigateur sur le déploiement actuel : redémarrage R, commandes clavier, fin de parcours et reprise après redémarrage. Une tentative TinyFish approfondie a perdu son identifiant en cours d'exécution ; aucun résultat final ne doit lui être attribué.
 3. Tester les boutons tactiles et le multi-touch sur un vrai viewport mobile ou un appareil réel.
 4. Vérifier caméra, HUD, focus/blur, sortie de route et stabilité après les corrections et la modularisation.
