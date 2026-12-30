@@ -60,8 +60,10 @@ Séparer gameplay, rendu, physique, interface, audio et gestion des ressources. 
 - Plateforme choisie : navigateur web.
 - Direction graphique choisie : réaliste.
 - Dépôt : https://github.com/johnbidwayasouci-lgtm/Real-Course
-- Branche : main.
-- Déploiement Vercel : https://real-course.vercel.app
+- Branche de référence stable : `main`.
+- Branche active de développement Phase 2 : `dev/phase-2` (créée depuis le dernier commit documenté de `main`).
+- Déploiement Vercel de production : https://real-course.vercel.app
+- Les prochains lots de développement doivent être poussés sur `dev/phase-2` afin de produire des previews Vercel et de ne pas publier automatiquement chaque expérimentation sur `main`.
 - Stack initiale retenue : TypeScript + Vite + Three.js.
 - Physique envisagée : Rapier 3D via @dimforge/rapier3d-compat.
 - Création/édition des assets 3D : Blender envisagé.
