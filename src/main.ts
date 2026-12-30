@@ -166,6 +166,19 @@ const hud = document.createElement("section");
 hud.className = "hud";
 hud.innerHTML = '<div class="brand"><span class="brand-mark">RC</span><div><strong>REAL COURSE</strong><small>ALPINE DRIVE · TEST BUILD 01</small></div></div><div class="speed"><strong id="speed-value">0</strong><span>KM/H</span></div><div class="hud-bottom"><span id="gear-value">GEAR 1</span><span id="route-value">ROUTE 0%</span></div>';
 root.append(hud);
+const speedValue = hud.querySelector<HTMLElement>("#speed-value");
+const routeValue = hud.querySelector<HTMLElement>("#route-value");
+const gearValue = hud.querySelector<HTMLElement>("#gear-value");
+
+const finishMessage = document.createElement("div");
+finishMessage.className = "finish-message";
+finishMessage.textContent = "COURSE TERMINÉE · APPUIE SUR R POUR RECOMMENCER";
+root.append(finishMessage);
+
+const offRoadMessage = document.createElement("div");
+offRoadMessage.className = "offroad-message";
+offRoadMessage.textContent = "HORS PISTE · RALENTISSEMENT";
+root.append(offRoadMessage);
 
 const message = document.createElement("div");
 message.className = "hint";
@@ -177,44 +190,51 @@ controls.className = "touch-controls";
 controls.innerHTML = '<button data-key="ArrowLeft" aria-label="Tourner à gauche">◀</button><div><button data-key="ArrowUp" aria-label="Accélérer">▲</button><button data-key="ArrowDown" aria-label="Freiner">▼</button></div><button data-key="ArrowRight" aria-label="Tourner à droite">▶</button>';
 root.append(controls);
 
-const pressed = new Set<string>();
+const keyboardPressed = new Set<string>();
+const touchPointers = new Map<number, string>();
+
 window.addEventListener("keydown", (event) => {
   if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", " "].includes(event.key)) event.preventDefault();
-  pressed.add(event.key.toLowerCase());
-  pressed.add(event.key);
+  keyboardPressed.add(event.key.toLowerCase());
+  keyboardPressed.add(event.key);
   if (event.key.toLowerCase() === "r") reset();
 });
 window.addEventListener("keyup", (event) => {
-  pressed.delete(event.key.toLowerCase());
-  pressed.delete(event.key);
+  keyboardPressed.delete(event.key.toLowerCase());
+  keyboardPressed.delete(event.key);
 });
+
+function releasePointer(pointerId: number): void {
+  touchPointers.delete(pointerId);
+}
+
 for (const button of controls.querySelectorAll<HTMLButtonElement>("button")) {
   const key = button.dataset.key!;
-  const down = (event: Event): void => { event.preventDefault(); pressed.add(key); };
-  const up = (): void => { pressed.delete(key); };
-  button.addEventListener("pointerdown", down);
-  button.addEventListener("pointerup", up);
-  button.addEventListener("pointerleave", up);
-  button.addEventListener("pointercancel", up);
+  button.addEventListener("pointerdown", (event: PointerEvent) => {
+    event.preventDefault();
+    button.setPointerCapture(event.pointerId);
+    touchPointers.set(event.pointerId, key);
+  });
+  button.addEventListener("pointerup", (event: PointerEvent) => releasePointer(event.pointerId));
+  button.addEventListener("pointercancel", (event: PointerEvent) => releasePointer(event.pointerId));
 }
-// Release touch controls even when the pointer leaves the button before pointerup.
-window.addEventListener("pointerup", () => {
-  pressed.delete("ArrowLeft");
-  pressed.delete("ArrowRight");
-  pressed.delete("ArrowUp");
-  pressed.delete("ArrowDown");
-});
-window.addEventListener("pointercancel", () => {
-  pressed.delete("ArrowLeft");
-  pressed.delete("ArrowRight");
-  pressed.delete("ArrowUp");
-  pressed.delete("ArrowDown");
+window.addEventListener("pointerup", (event) => releasePointer(event.pointerId));
+window.addEventListener("pointercancel", (event) => releasePointer(event.pointerId));
+
+function clearInputs(): void {
+  keyboardPressed.clear();
+  touchPointers.clear();
+}
+window.addEventListener("blur", clearInputs);
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) clearInputs();
 });
 
 let progress = 0.035;
 let lateral = 0;
 let speed = 0;
 let steering = 0;
+let finished = false;
 let lastTime = performance.now();
 
 function reset(): void {
@@ -222,9 +242,16 @@ function reset(): void {
   lateral = 0;
   speed = 0;
   steering = 0;
+  finished = false;
+  finishMessage.classList.remove("visible");
+  offRoadMessage.classList.remove("visible");
 }
 function isDown(...keys: string[]): boolean {
-  return keys.some((key) => pressed.has(key) || pressed.has(key.toLowerCase()));
+  return keys.some((key) =>
+    keyboardPressed.has(key) ||
+    keyboardPressed.has(key.toLowerCase()) ||
+    Array.from(touchPointers.values()).includes(key)
+  );
 }
 
 function resize(): void {
@@ -240,22 +267,32 @@ function frame(now: number): void {
   const dt = Math.min((now - lastTime) / 1000, 0.04);
   lastTime = now;
 
-  const throttle = isDown("ArrowUp", "w") ? 1 : 0;
-  const brake = isDown("ArrowDown", "s") ? 1 : 0;
-  const steerInput = (isDown("ArrowRight", "d") ? 1 : 0) - (isDown("ArrowLeft", "a") ? 1 : 0);
+  let offRoad = Math.abs(lateral) > roadWidth * 0.43;
+  if (!finished) {
+    const throttle = isDown("ArrowUp", "w") ? 1 : 0;
+    const brake = isDown("ArrowDown", "s") ? 1 : 0;
+    const steerInput = (isDown("ArrowRight", "d") ? 1 : 0) - (isDown("ArrowLeft", "a") ? 1 : 0);
 
-  speed += throttle * 23 * dt;
-  speed -= brake * 38 * dt;
-  speed -= (2.3 + speed * 0.055) * dt;
-  speed = THREE.MathUtils.clamp(speed, 0, 48);
-  steering = THREE.MathUtils.damp(steering, steerInput, 7, dt);
-  lateral += steering * (2.5 + speed * 0.055) * dt;
-  lateral = THREE.MathUtils.clamp(lateral, -roadWidth * 0.43, roadWidth * 0.43);
+    speed += throttle * 23 * dt;
+    speed -= brake * 38 * dt;
+    speed -= (2.3 + speed * 0.055) * dt;
+    speed = THREE.MathUtils.clamp(speed, 0, 48);
+    steering = THREE.MathUtils.damp(steering, steerInput, 7, dt);
+    lateral += steering * (2.5 + speed * 0.055) * dt;
+    lateral = THREE.MathUtils.clamp(lateral, -roadWidth * 0.82, roadWidth * 0.82);
 
-  const offRoad = Math.abs(lateral) > roadWidth * 0.39;
-  if (offRoad) speed = Math.max(0, speed - 12 * dt);
-  progress += (speed * dt) / routeLength;
-  if (progress >= 0.985) reset();
+    offRoad = Math.abs(lateral) > roadWidth * 0.43;
+    if (offRoad) speed = Math.max(0, speed - 27 * dt);
+    progress += (speed * dt) / routeLength;
+    if (progress >= 1) {
+      progress = 1;
+      speed = 0;
+      steering = 0;
+      finished = true;
+      finishMessage.classList.add("visible");
+    }
+  }
+  offRoadMessage.classList.toggle("visible", offRoad && !finished);
 
   const { point, tangent, right } = routeFrame(progress);
   car.position.copy(point).addScaledVector(right, lateral);
@@ -269,11 +306,8 @@ function frame(now: number): void {
   const lookAt = point.clone().addScaledVector(tangent, 7).add(new THREE.Vector3(0, 1.1, 0));
   camera.lookAt(lookAt);
 
-  const speedValue = hud.querySelector<HTMLElement>("#speed-value");
-  const routeValue = hud.querySelector<HTMLElement>("#route-value");
-  const gearValue = hud.querySelector<HTMLElement>("#gear-value");
   if (speedValue) speedValue.textContent = String(Math.round(speed * 3.6));
-  if (routeValue) routeValue.textContent = `ROUTE ${Math.round(progress * 100)}%`;
+  if (routeValue) routeValue.textContent = finished ? "ROUTE 100%" : `ROUTE ${Math.round(progress * 100)}%`;
   if (gearValue) gearValue.textContent = `GEAR ${speed < 0.25 ? "N" : Math.min(6, Math.floor(speed / 8) + 1)}`;
 
   renderer.render(scene, camera);
