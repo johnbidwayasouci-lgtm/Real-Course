@@ -1,6 +1,6 @@
 # Real-Course — mémoire de référence du projet
 
-Dernière mise à jour : 30 décembre 2026
+Dernière mise à jour : 30 décembre 2026 — après refactorisation des modules d'entrée et du HUD
 
 Ce document est la source de continuité du projet. Il doit être relu avant toute reprise après interruption ou changement de conversation. Il conserve le cahier des charges, les décisions techniques, la roadmap, l'état vérifié, les risques, les tests et le point exact de reprise.
 
@@ -123,7 +123,12 @@ Effectuer tests de régression, compatibilité navigateurs et appareils, optimis
 - CI GitHub Actions : installation npm puis npm run build.
 
 ### Première scène actuellement présente
-Le fichier src/main.ts contient :
+Le code est maintenant réparti entre les responsabilités suivantes :
+- `src/main.ts` : initialisation Three.js, construction de la scène, route, voiture, caméra et boucle de jeu ;
+- `src/game/InputController.ts` : collecte séparée des entrées clavier et multi-touch, gestion de `blur` et `visibilitychange`, demande de redémarrage ;
+- `src/game/GameHud.ts` : création et mise à jour du HUD, message de fin, avertissement hors piste et boutons tactiles.
+
+Le prototype contient :
 - scène Three.js avec terrain et montagnes procédurales simples ;
 - route de montagne construite avec Catmull-Rom et rubans de géométrie ;
 - marquages et balises ;
@@ -162,12 +167,17 @@ Commits importants :
 - 2944f2c5465ef93b0af0dfca4dd55cdcfff80149 — correction du workflow CI.
 - fb0a8c583806e356debbdb72cbdeb9629f8f2f03 — seuil d'affichage du rapport et libération globale des commandes tactiles.
 - d5bdc72bff844c7f5e1d73c1e74295fc0ce02d0e — ajout initial du document de référence.
+- d516f86dce97f5edda71c6a8d8905ca34b345c64 — extraction du contrôleur d'entrées clavier/tactiles.
+- 93392768f83fdef2f3d12efd897e04d094f5edb5 — extraction du HUD et des contrôles tactiles.
+- 5ecd656259f2e80a23cc424861cbdf02b9db04b4 — raccordement des modules à la boucle de jeu.
 
 Validations :
 - CI du commit 2944f2c : succès.
 - CI du commit fb0a8c5 : succès.
 - CI du commit d5bdc72 : succès.
 - Déploiement Vercel associé au commit d5bdc72 : READY.
+- CI des commits d516f86, 9339276 et 5ecd656 : succès.
+- Déploiement Vercel du commit 5ecd656 : READY.
 - Un test navigateur sur https://real-course.vercel.app a confirmé l'affichage de la scène 3D, de la voiture et du HUD. La touche W a fait évoluer la vitesse de 0 à 2 km/h et la progression de route de 3 % à 4 %. Aucun écran vide ni chevauchement évident du HUD n'a été observé.
 - Le test navigateur a été effectué avant la correction fb0a8c5. Il faut refaire un test ciblé sur le dernier déploiement pour confirmer le rapport et les contrôles tactiles.
 - Le test précédent n'a pas validé la console JavaScript, les performances mobiles, la physique, les collisions ni l'ensemble des commandes.
@@ -179,10 +189,10 @@ Phase active : phase 2 — première scène 3D jouable.
 La phase 1 a sa base technique et ses choix principaux. Une première scène existe, mais la phase 2 n'est pas terminée. Ne pas recommencer de zéro et ne pas passer directement à la phase 3.
 
 Ordre de travail immédiat :
-1. Confirmer le succès CI et le déploiement Vercel du commit `932d222`, puis tester le redémarrage R (attendu : retour à 3 %).
-2. Tester les commandes clavier avec maintien réel, notamment les virages, la sortie de route et l'atteinte de la fin de tracé.
-3. Tester les boutons tactiles en multi-touch sur un vrai viewport mobile ou un appareil réel.
-4. Vérifier caméra, HUD, focus/blur, redémarrage et stabilité après les corrections.
+1. La CI et le déploiement Vercel du commit `5ecd656` sont confirmés réussis.
+2. Refaire un test navigateur sur le déploiement actuel : redémarrage R, commandes clavier, fin de parcours et reprise après redémarrage. Une tentative TinyFish approfondie a perdu son identifiant en cours d'exécution ; aucun résultat final ne doit lui être attribué.
+3. Tester les boutons tactiles et le multi-touch sur un vrai viewport mobile ou un appareil réel.
+4. Vérifier caméra, HUD, focus/blur, sortie de route et stabilité après les corrections et la modularisation.
 5. Exécuter typecheck/build et les tests navigateur après chaque lot.
 6. Mettre à jour ce document et déclarer la phase 2 terminée seulement lorsque ses critères de sortie sont atteints.
 7. Commencer ensuite seulement la phase 3 : intégration réelle de Rapier et physique automobile.
