@@ -1,13 +1,13 @@
 # Audit de la phase 2 — première scène 3D jouable
 
-Date : 30 décembre 2026
+Date : 30 décembre 2026 — mise à jour après modularisation
 Dépôt : johnbidwayasouci-lgtm/Real-Course
 Branche : main
 Périmètre : src/main.ts et src/style.css. Cet audit porte uniquement sur le prototype actuel ; il ne valide pas la physique automobile ni les phases ultérieures.
 
 ## Résumé
 
-Le prototype affiche une scène alpine 3D, une voiture provisoire, une route, une caméra de poursuite, un HUD et un contrôleur arcade. Le test navigateur a confirmé le chargement et une réponse à l'accélération. La phase 2 reste incomplète : les commandes tactiles n'ont pas été testées sur un vrai viewport mobile, la gestion de fin de tracé est trompeuse et la gestion des entrées doit être durcie.
+Le prototype affiche une scène alpine 3D, une voiture provisoire, une route, une caméra de poursuite, un HUD et un contrôleur arcade. Les responsabilités d'entrée et de HUD ont été extraites de `main.ts` vers `src/game/InputController.ts` et `src/game/GameHud.ts`. Les builds de ces modifications passent et le déploiement Vercel du commit `5ecd656` est READY. La phase 2 reste incomplète : les commandes tactiles n'ont pas été validées sur un vrai viewport mobile, la fin de parcours et la sortie de route restent à tester dans un navigateur.
 
 ## Éléments vérifiés
 
@@ -17,7 +17,8 @@ Le prototype affiche une scène alpine 3D, une voiture provisoire, une route, un
 - Boutons tactiles présents dans le DOM et affichés par CSS sur pointeur coarse ou largeur <= 700 px.
 - Le navigateur a confirmé que W fait passer la vitesse de 0 à 2 km/h et la progression de 3 % à 4 %.
 - Après correction du seuil du rapport, un test navigateur a confirmé GEAR N -> GEAR 1 à 2 km/h, puis retour à GEAR N après décélération.
-- GitHub Actions a validé les commits fb0a8c5 et d5bdc72 ; les mises à jour documentaires les plus récentes sont en cours de validation au moment de cet audit.
+- GitHub Actions a validé les commits fb0a8c5, d5bdc72, 7cd36c7, 65d1bad, 932d222, d516f86, 9339276 et 5ecd656.
+- Le déploiement Vercel du commit `5ecd656` est READY.
 
 ## Défauts classés
 
@@ -45,8 +46,17 @@ Le prototype affiche une scène alpine 3D, une voiture provisoire, une route, un
 - CI des commits 7cd36c7 et 65d1bad : succès.
 - Déploiement Vercel du commit 65d1bad : READY.
 - TinyFish a confirmé le rendu, W 0→2 km/h, le passage GEAR N→1 et le retour à N après décélération.
-- Le test de R a été classé en échec car le rapport restait à 4 %. L'analyse du code montre que le départ à 3,5 % s'arrondissait à 4 %, donc la remise à zéro pouvait fonctionner sans changement visible. Le commit 932d222 aligne le départ à 3 % ; sa CI et son déploiement doivent encore être vérifiés.
-- Les tests de sortie de route et de fin de tracé n'ont pas pu être menés à terme, car le testeur n'a pas pu maintenir une touche enfoncée.
+- Le commit `932d222` aligne la progression initiale à 3 %, ce qui rend le test de remise à zéro observable.
+- Une nouvelle tentative TinyFish a commencé à vérifier le reset, l'accélération maintenue et la direction. La session a ensuite retourné « run not found » ; le test est donc incomplet et ne constitue pas une preuve de réussite ou d'échec.
+- Les tests de sortie de route et de fin de tracé ne sont pas encore validés de bout en bout.
+
+## Modularisation réalisée
+
+- `src/game/InputController.ts` centralise les événements clavier, les pointeurs tactiles, le multi-touch, `blur`, `visibilitychange` et la demande de reset.
+- `src/game/GameHud.ts` centralise la création et la mise à jour des éléments HUD.
+- `src/main.ts` orchestre désormais ces modules avec la scène et la boucle de jeu.
+- Les builds TypeScript/Vite des commits d'extraction et de raccordement sont réussis.
+- Cette modularisation est une amélioration de structure ; elle ne prouve pas à elle seule que les interactions sont toutes correctes sur appareil.
 
 ## Limites de validation
 
