@@ -56,6 +56,7 @@ Le prototype affiche une scène alpine 3D, une voiture provisoire, une route, un
 - `src/game/GameHud.ts` centralise la création et la mise à jour des éléments HUD.
 - `src/main.ts` orchestre désormais ces modules avec la scène et la boucle de jeu.
 - Les builds TypeScript/Vite des commits d'extraction et de raccordement sont réussis.
+- La CI de la branche `dev/phase-2` passe également ; sa preview Vercel est READY.
 - Cette modularisation est une amélioration de structure ; elle ne prouve pas à elle seule que les interactions sont toutes correctes sur appareil.
 
 ## Limites de validation
